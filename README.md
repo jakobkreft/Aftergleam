@@ -60,6 +60,7 @@ device. There is no account and nothing about your reading leaves your phone.
 | Chemistry | ChemRxiv |
 | Earth sciences, ecology | EarthArXiv, EcoEvoRxiv |
 | Cryptography | IACR ePrint |
+| Portuguese and Spanish, from Latin America | SciELO, including SciELO Preprints |
 
 Only the servers your subjects need are contacted.
 

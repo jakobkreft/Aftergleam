@@ -37,6 +37,12 @@ object Source {
     /** The IACR's Cryptology ePrint Archive. See EprintApi. */
     const val EPRINT = "eprint"
 
+    /**
+     * SciELO, the open-access index of Latin America, and the SciELO Preprints server with it.
+     * Read through Crossref like ChemRxiv; see CrossrefServers.
+     */
+    const val SCIELO = "scielo"
+
     /** The OSF-hosted servers, which share one API and one URL shape. */
     val OSF_SERVERS = setOf(PSYARXIV, SOCARXIV, EDARXIV, LAWARCHIVE)
 
@@ -54,6 +60,7 @@ object Source {
         EARTHARXIV -> "EarthArXiv"
         ECOEVORXIV -> "EcoEvoRxiv"
         EPRINT -> "IACR ePrint"
+        SCIELO -> "SciELO"
         else -> "arXiv"
     }
 
@@ -127,15 +134,16 @@ data class Paper(
         // The id carries its provider so ids stay unique across servers; the guid is the
         // part OSF knows about.
         in Source.OSF_SERVERS -> "https://osf.io/${id.substringAfter(':')}"
-        Source.CHEMRXIV, Source.EARTHARXIV, Source.ECOEVORXIV -> "https://doi.org/$id"
+        Source.CHEMRXIV, Source.EARTHARXIV, Source.ECOEVORXIV, Source.SCIELO -> "https://doi.org/$id"
         Source.EPRINT -> "https://eprint.iacr.org/$id"
         else -> "https://arxiv.org/abs/$id"
     }
 
     /**
-     * Null where the address cannot be built from the id. EarthArXiv's and EcoEvoRxiv's name
-     * the file, which changes with each version, and are looked up when the paper is opened:
-     * see [PdfStore.download].
+     * Null where the address cannot be built from the id. EarthArXiv's, EcoEvoRxiv's and
+     * SciELO's are named in their Crossref record, which for the first two changes with each
+     * version and for SciELO is a script address a DOI cannot be turned into; they are looked
+     * up when the paper is opened: see [PdfStore.download].
      */
     val pdfUrl: String? get() = when (source) {
         Source.ARXIV -> "https://arxiv.org/pdf/$id"
@@ -154,8 +162,17 @@ data class Paper(
      * to an ePrint PDF, the phone's browser sat behind the challenge for over a minute, where
      * the page's own PDF link downloaded at once. Everything the app is actually for, the
      * ranking, the abstract, saving, works the same either way.
+     *
+     * False for SciELO's preprints as well, and for a plainer reason: Crossref has no PDF for
+     * them, only the page, and the file's address is a number that page assigns. Its journal
+     * articles are unaffected, since their PDF link is in the record.
      */
-    val readableInApp: Boolean get() = source !in Source.READ_ELSEWHERE
+    val readableInApp: Boolean get() =
+        source !in Source.READ_ELSEWHERE && !opensOnItsOwnPage
+
+    private val opensOnItsOwnPage: Boolean
+        get() = source == Source.SCIELO &&
+            categories.any { Source.display(it) == CrossrefServers.SCIELO_PREPRINTS }
 
     /**
      * The identifier as its own archive writes it.

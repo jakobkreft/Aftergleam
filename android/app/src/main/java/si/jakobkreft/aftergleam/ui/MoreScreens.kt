@@ -795,9 +795,9 @@ private fun AboutPage(
     Spacer(Modifier.height(10.dp))
     Text(
         "Papers come from arXiv, bioRxiv, medRxiv, PsyArXiv, SocArXiv, EdArXiv, Law Archive, " +
-            "ChemRxiv, EarthArXiv, EcoEvoRxiv and IACR ePrint, and only from the ones your " +
-            "subjects need; a search online asks arXiv and Crossref, which covers the rest " +
-            "except IACR ePrint. Popularity counts come " +
+            "ChemRxiv, EarthArXiv, EcoEvoRxiv, SciELO and IACR ePrint, and only from the ones " +
+            "your subjects need; a search online asks arXiv and Crossref, which covers the " +
+            "rest except IACR ePrint. Popularity counts come " +
             "from the Hugging Face daily papers list, fetched whole so it says nothing about " +
             "you. Ranking, your reactions and everything you read stay on this device.",
         style = MaterialTheme.typography.bodySmall,

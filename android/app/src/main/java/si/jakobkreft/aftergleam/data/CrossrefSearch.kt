@@ -8,7 +8,7 @@ import java.net.URLEncoder
 import java.time.LocalDate
 
 /**
- * Keyword search over every preprint server the app reads except arXiv and IACR ePrint, in one
+ * Keyword search over every server the app reads except arXiv and IACR ePrint, in one
  * request. ePrint registers no DOIs, so its papers are found once they are on the device.
  *
  * Search used to ask arXiv and nothing else. A reader who follows biology searched for
@@ -19,8 +19,8 @@ import java.time.LocalDate
  * None of the other servers offers a usable keyword search to an app: bioRxiv's API lists by
  * date and DOI only, ChemRxiv sits behind a browser challenge, and OSF's search is being
  * replaced. Crossref holds all of their records, with abstracts, and the app already reads
- * ChemRxiv, EarthArXiv and EcoEvoRxiv through it, so searching it adds no new party. Each
- * server registers its preprints under its own DOI prefix, which is how one request covers
+ * ChemRxiv, EarthArXiv, EcoEvoRxiv and SciELO through it, so searching it adds no new party.
+ * Each server registers its papers under its own DOI prefix, which is how one request covers
  * all of them and nothing else.
  */
 object CrossrefSearch {
@@ -39,12 +39,13 @@ object CrossrefSearch {
 
     // `institution`, which would name bioRxiv or medRxiv outright, cannot be selected on this
     // route; the record's link says the same thing.
-    private const val FIELDS = "DOI,prefix,title,abstract,author,posted,group-title,resource,type"
+    private const val FIELDS =
+        "DOI,prefix,title,abstract,author,posted,created,group-title,resource,type"
 
     /** An OSF id as the app stores it: five characters, and the version when there is one. */
     private val OSF_ID = Regex("[a-z0-9]{5}(_v\\d+)?")
 
-    /** @param since only preprints posted on or after this day, for a keyword's fetch. */
+    /** @param since only records deposited on or after this day, for a keyword's fetch. */
     suspend fun search(
         query: String,
         rows: Int = 60,
@@ -52,8 +53,16 @@ object CrossrefSearch {
     ): List<Paper> = withContext(Dispatchers.IO) {
         val q = query.trim()
         if (q.length < 2) return@withContext emptyList()
-        val filter = PREFIXES.joinToString(",") { "prefix:$it" } + ",type:posted-content" +
-            (since?.let { ",from-posted-date:$it" } ?: "")
+        // No type filter: SciELO registers its journal articles under the same prefix as its
+        // preprints, and those are papers the reader can search for too. Each record's own
+        // prefix and type decide whether it is one, in [parse].
+        //
+        // A window is "created" rather than "posted" for the same reason: an article has not
+        // posted anything, and a record deposited last week is the thing a keyword wants to
+        // catch. For a preprint the two are the same day in practice, and the caller filters
+        // the results by their published date anyway.
+        val filter = PREFIXES.joinToString(",") { "prefix:$it" } +
+            (since?.let { ",from-created-date:$it" } ?: "")
         val url = "https://api.crossref.org/works" +
             "?query.bibliographic=" + enc(q) +
             "&filter=" + enc(filter) +
@@ -67,7 +76,9 @@ object CrossrefSearch {
         val papers = (0 until items.length()).mapNotNull { i ->
             items.optJSONObject(i)?.let { parse(it) }
         }
-        latestVersions(papers)
+        // SciELO publishes the same article once per language under one DOI plus an ending,
+        // and a search for a term in its abstract would otherwise return two of them.
+        CrossrefServers.portugueseFirst(latestVersions(papers))
     }
 
     /**
@@ -90,8 +101,12 @@ object CrossrefSearch {
         id.replace(Regex("(_v\\d+|/v\\d+|(?<=\\d)v\\d+)$"), "")
 
     internal fun parse(o: JSONObject): Paper? {
-        if (o.optString("type") != "posted-content") return null
         val prefix = o.optString("prefix")
+        // A journal article is a paper too, but only SciELO registers them under a prefix this
+        // app reads: the others here post preprints and nothing else, and a record of any other
+        // kind under their prefix is about a paper rather than the paper itself.
+        val posted = o.optString("type") == "posted-content"
+        if (!posted && prefix != CrossrefServers.SCIELO.prefix) return null
         return when {
             prefix == OPENRXIV -> openRxiv(o)
             prefix in OSF_PREFIXES -> osf(o, OSF_PREFIXES.getValue(prefix))

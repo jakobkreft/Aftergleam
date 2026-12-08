@@ -1,5 +1,6 @@
 package si.jakobkreft.aftergleam.rank
 
+import java.text.Normalizer
 import kotlin.math.ln
 import kotlin.math.sqrt
 
@@ -119,10 +120,24 @@ class Tfidf(
         private val MATH_RE = Regex("\\$[^$]*\\$")
 
         fun clean(doc: String): String =
-            doc.lowercase()
+            fold(doc.lowercase())
                 .replace(URL_RE, " ")
                 .replace(MATH_RE, " ")
                 .replace(LATEX_CMD_RE, " ")
+
+        /**
+         * Accents taken off, so an accented word stays one word.
+         *
+         * The tokeniser splits on anything outside a-z0-9, and under that rule "saúde" is two
+         * fragments of two letters, both thrown away by the length filter: the word vanished
+         * from the vector entirely, and with it every Portuguese and Spanish abstract that
+         * said it. Folding first keeps "saude", and the same fold on both sides of the
+         * comparison means a seed and a paper written in the same language still meet.
+         */
+        private fun fold(s: String): String =
+            Normalizer.normalize(s, Normalizer.Form.NFD).replace(DIACRITICS, "")
+
+        private val DIACRITICS = Regex("\\p{Mn}+")
 
         fun terms(doc: String): List<String> {
             val words = words(clean(doc))

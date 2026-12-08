@@ -145,6 +145,25 @@ class NewSourceLiveTest {
     }
 
     @Test
+    fun `scielo returns articles and preprints, each folded to one language`() = runBlocking {
+        assumeTrue("offline", online())
+        val papers = orSkip("SciELO") { CrossrefServers.recent(CrossrefServers.SCIELO, days = 7) }
+        println("scielo: ${papers.size} papers")
+        papers.take(3).forEach {
+            println("   ${it.source} ${it.primaryCategory} ${it.title.take(60)}")
+        }
+        assert(papers.isNotEmpty()) { "no papers came back" }
+        assert(papers.all { it.source == Source.SCIELO }) { "wrong source stamped" }
+        assert(papers.all { it.abstract.isNotBlank() }) { "a paper arrived with no abstract" }
+        assert(papers.all { it.published.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }) { "dates are not ISO" }
+        // One card per paper: the same article in two languages is two records at Crossref.
+        assert(papers.map { it.id }.toSet().size == papers.size) { "a language variant came twice" }
+        // Nearly all are journal articles, and those are the ones the reader can download.
+        assert(papers.any { it.readableInApp }) { "no article with a PDF in a week of records" }
+        assert(papers.all { "<" !in it.title && "<" !in it.abstract }) { "markup survived" }
+    }
+
+    @Test
     fun `ePrint returns its newest papers in its own categories`() = runBlocking {
         assumeTrue("offline", online())
         val all = setOf(

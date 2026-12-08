@@ -537,6 +537,98 @@ object Topics {
                     + "peptide enzyme selectivity",
                 Source.CHEMRXIV),
         )),
+        // One pool of two categories, like ChemRxiv's one, because Crossref has no subject for
+        // these records either: the seeds are what separate epidemiology from linguistics.
+        //
+        // Seeds in Portuguese and in English, because the source is bilingual: half its
+        // articles are published in both languages and the rest in one of them, so a
+        // vocabulary in a single language would rank half the pool on nothing at all.
+        Field("SciELO, in Portuguese and Spanish", listOf(
+            Topic("br-saude", "Saúde coletiva e epidemiologia",
+                CrossrefServers.SCIELO.categories,
+                "saúde pública epidemiologia atenção primária sus vigilância mortalidade "
+                    + "prevenção doenças crônicas determinantes sociais vacinação cobertura "
+                    + "public health epidemiology primary care surveillance mortality "
+                    + "prevention chronic disease social determinants vaccination coverage",
+                Source.SCIELO),
+            Topic("br-clinica", "Clínica e enfermagem",
+                CrossrefServers.SCIELO.categories,
+                "pacientes diagnóstico tratamento ensaio clínico enfermagem cuidados hospital "
+                    + "terapia protocolo internação sintomas acompanhamento "
+                    + "patients diagnosis treatment clinical trial nursing care hospital "
+                    + "therapy protocol admission symptoms follow-up",
+                Source.SCIELO),
+            Topic("br-odonto", "Odontologia e saúde bucal",
+                CrossrefServers.SCIELO.categories,
+                "dentes cárie periodontite implante odontologia boca canal restauração prótese "
+                    + "saúde bucal periodontal "
+                    + "teeth caries periodontitis implant dentistry oral health root canal "
+                    + "restoration prosthesis",
+                Source.SCIELO),
+            Topic("br-educacao", "Educação e ensino",
+                CrossrefServers.SCIELO.categories,
+                "educação escola professores alunos currículo aprendizagem formação docente "
+                    + "ensino superior avaliação políticas educacionais sala de aula "
+                    + "education school teachers students curriculum learning teacher training "
+                    + "higher education assessment policy classroom",
+                Source.SCIELO),
+            Topic("br-sociais", "Ciências sociais e políticas públicas",
+                CrossrefServers.SCIELO.categories,
+                "sociedade desigualdade trabalho gênero raça movimentos sociais políticas "
+                    + "públicas participação território estado pobreza "
+                    + "society inequality labour gender race social movements public policy "
+                    + "participation territory state poverty",
+                Source.SCIELO),
+            Topic("br-psico", "Psicologia e saúde mental",
+                CrossrefServers.SCIELO.categories,
+                "psicologia saúde mental ansiedade depressão comportamento cuidado entrevista "
+                    + "escala crianças sofrimento terapia emocional "
+                    + "psychology mental health anxiety depression behaviour interview scale "
+                    + "children distress therapy emotion",
+                Source.SCIELO),
+            Topic("br-historia", "História, memória e patrimônio",
+                CrossrefServers.SCIELO.categories,
+                "história arquivo memória escravidão ditadura império fontes historiografia "
+                    + "patrimônio século colonial "
+                    + "history archive memory slavery dictatorship empire sources "
+                    + "historiography heritage century colonial",
+                Source.SCIELO),
+            Topic("br-letras", "Linguagem, literatura e artes",
+                CrossrefServers.SCIELO.categories,
+                "linguagem discurso língua portuguesa tradução literatura texto leitura "
+                    + "semântica narrativa poesia cultura "
+                    + "language discourse translation literature text reading semantics "
+                    + "narrative poetry culture",
+                Source.SCIELO),
+            Topic("br-direito", "Direito e justiça",
+                CrossrefServers.SCIELO.categories,
+                "direito jurisprudência constituição decisão judicial direitos fundamentais "
+                    + "legislação tribunal processo criminal trabalhista "
+                    + "law jurisprudence constitution judicial decision fundamental rights "
+                    + "legislation court criminal labour law",
+                Source.SCIELO),
+            Topic("br-agro", "Agronomia e ciências agrárias",
+                CrossrefServers.SCIELO.categories,
+                "solo cultivo produção agrícola fertilizante produtividade irrigação pastagem "
+                    + "agroecologia pragas colheita agricultura familiar "
+                    + "soil crop agricultural production fertiliser yield irrigation pasture "
+                    + "agroecology pests harvest family farming",
+                Source.SCIELO),
+            Topic("br-eng", "Engenharias e tecnologia",
+                CrossrefServers.SCIELO.categories,
+                "engenharia materiais concreto estrutura energia simulação otimização sensor "
+                    + "ensaio projeto processo produtivo "
+                    + "engineering materials concrete structure energy simulation optimisation "
+                    + "sensor test design production",
+                Source.SCIELO),
+            Topic("br-ambiente", "Meio ambiente e território",
+                CrossrefServers.SCIELO.categories,
+                "ambiente desmatamento amazônia água resíduos clima urbanização recursos "
+                    + "hídricos biodiversidade poluição "
+                    + "environment deforestation amazon water waste climate urbanisation "
+                    + "water resources biodiversity pollution",
+                Source.SCIELO),
+        )),
     )
 
     fun topic(key: String): Topic? = FIELDS.flatMap { it.topics }.firstOrNull { it.key == key }
@@ -548,7 +640,7 @@ object Topics {
      * Finds topics by name, by field, by the archive codes behind them, or by the words the
      * abstracts use.
      *
-     * Fourteen fields and a hundred and fourteen topics is past the point where scrolling is
+     * Fifteen fields and a hundred and twenty-six topics is past the point where scrolling is
      * a reasonable way to find your own subject, and the reader who most needs the list is
      * the one who does not already know which field the app filed them under. Searching the
      * seed vocabulary as well as the label is what makes that work: "superconductivity"

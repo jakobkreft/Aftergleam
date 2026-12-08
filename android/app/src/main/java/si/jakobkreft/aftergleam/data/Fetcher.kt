@@ -90,7 +90,10 @@ object Fetcher {
 
         for (server in CrossrefServers.ALL) {
             if (Topics.categoriesOf(server.source, subscribed).isEmpty()) continue
-            ask(server.source) { CrossrefServers.recent(server, days = days) }
+            // A server whose posts come in batches keeps its own window: see CrossrefServers.
+            ask(server.source) {
+                CrossrefServers.recent(server, days = server.windowDays ?: days)
+            }
         }
 
         // ePrint keeps its own window too: see EprintApi.
