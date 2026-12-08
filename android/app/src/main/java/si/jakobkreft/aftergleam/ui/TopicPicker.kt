@@ -84,7 +84,7 @@ fun TopicFields(
                 Text(
                     "Nothing matches \"$query\". The app covers arXiv, bioRxiv, medRxiv, " +
                         "PsyArXiv, SocArXiv, EdArXiv, Law Archive, ChemRxiv, EarthArXiv, " +
-                        "EcoEvoRxiv and IACR ePrint.",
+                        "EcoEvoRxiv, SciELO and IACR ePrint.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp),

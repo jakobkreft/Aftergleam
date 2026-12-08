@@ -70,7 +70,7 @@ class FetcherTest {
         for (s in listOf(
             Source.ARXIV, Source.BIORXIV, Source.MEDRXIV, Source.PSYARXIV,
             Source.SOCARXIV, Source.EDARXIV, Source.LAWARCHIVE, Source.CHEMRXIV,
-            Source.EARTHARXIV, Source.ECOEVORXIV, Source.EPRINT,
+            Source.EARTHARXIV, Source.ECOEVORXIV, Source.EPRINT, Source.SCIELO,
         )) {
             assertTrue("no topic fetches from $s", s in all)
         }
